@@ -312,7 +312,7 @@
                 <!-- تنبيه خطأ الباسورد -->
                 <div id="error-message" class="hidden text-xs sm:text-sm text-amber-200 bg-amber-950/60 border border-amber-500/35 rounded-xl py-2.5 px-3">
                     <i class="fa-solid fa-circle-info ml-1 text-amber-400"></i>
-                    <span id="error-text">الباسورد غلط يا بيسه.. تلميح: رقم 1 ❤️</span>
+                    <span id="error-text">الباسورد غلط يا بيسه.. تلميح: تاريخ لقائنا المميز ❤️</span>
                 </div>
 
                 <button 
@@ -535,12 +535,12 @@
                     <p class="font-bold text-amber-300"><i class="fa-solid fa-lightbulb ml-1"></i> كيف تحوّله إلى رابط وتدزه لها في دقيقة؟</p>
                     <p>1. اضغط على زر <b>"تحميل ملف الموقع (index.html)"</b> بالأسفل.</p>
                     <p>2. افتح موقع <span class="underline text-white">app.netlify.com/drop</span> أو <span class="underline text-white">vercel.com</span> واسحب الملف فيه.</p>
-                    <p>3. سيعطيك رابطاً مباشراً فوراً، انسخه وأرسله لها مع الباسورد (<b>1</b>) ❤️</p>
+                    <p>3. سيعطيك رابطاً مباشراً فوراً، انسخه وأرسله لها مع الباسورد (<b>20251121</b>) ❤️</p>
                 </div>
 
                 <!-- إمكانية تعديل الباسورد أو الرسالة قبل التحميل -->
                 <div>
-                    <label class="block text-rose-200 font-semibold mb-1">الباسورد السري (الافتراضي: 1)</label>
+                    <label class="block text-rose-200 font-semibold mb-1">الباسورد السري (الافتراضي: 20251121)</label>
                     <input type="text" id="cfg-password" class="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2 text-white focus:border-amber-400 focus:outline-none">
                 </div>
 
@@ -569,7 +569,7 @@
     <script>
         // البيانات المدمجة افتراضياً لـ بتول (بيسه)
         const defaultConfig = {
-            password: "1",
+            password: "20251121",
             recipient: "بتول (بيسه)",
             sender: "خطيبك اللي يموت فيك ❤️",
             startDate: "2025-11-21T00:00:00",
@@ -635,8 +635,8 @@
                 
                 errorBox.classList.remove('hidden');
                 const errorText = document.getElementById('error-text');
-                errorText.textContent = currentConfig.password === "1" 
-                    ? "الباسورد غلط يا بيسه.. تلميح: رقم 1 ❤️" 
+                errorText.textContent = currentConfig.password === "20251121" 
+                    ? "الباسورد غلط يا بيسه.. تلميح: تاريخ لقائنا المميز ❤️" 
                     : "الباسورد مش صح يا غالية.. جربي تاني ❤️";
                 input.value = '';
                 input.focus();
@@ -935,11 +935,44 @@
 
         function downloadStandaloneHTML() {
             saveChangesOnly();
-            // أخذ الكود الكامل للصفحة الحالية وتحديث القيم المدمجة فيه قبل التحميل
-            let htmlContent = document.documentElement.outerHTML;
+            // بناء نسخة مستقلة نظيفة مع دمج الإعدادات الحالية داخل الكود
+            const docClone = document.documentElement.cloneNode(true);
+            
+            // إعادة ضبط حالة الواجهة في النسخة المحملة لتبدأ دائماً من شاشة القفل
+            const lockScreen = docClone.querySelector('#lock-screen');
+            const surpriseScreen = docClone.querySelector('#surprise-screen');
+            const settingsModal = docClone.querySelector('#settings-modal');
+            const floatingContainer = docClone.querySelector('#floating-hearts-container');
+            const passwordInput = docClone.querySelector('#password-input');
+            const errorMsg = docClone.querySelector('#error-message');
+
+            if (lockScreen) {
+                lockScreen.classList.remove('hidden', 'opacity-0', 'scale-95');
+            }
+            if (surpriseScreen) {
+                surpriseScreen.classList.add('hidden', 'opacity-0');
+            }
+            if (settingsModal) {
+                settingsModal.classList.add('hidden');
+            }
+            if (floatingContainer) {
+                floatingContainer.innerHTML = '';
+            }
+            if (passwordInput) {
+                passwordInput.setAttribute('value', '');
+            }
+            if (errorMsg) {
+                errorMsg.classList.add('hidden');
+            }
+
+            let htmlContent = "<!DOCTYPE html>\n" + docClone.outerHTML;
+            
+            // تضمين الباسورد والرسالة المعدلة داخل كائن defaultConfig في الملف المحمّل
+            const updatedConfigBlock = `const defaultConfig = ${JSON.stringify(currentConfig, null, 12)};`;
+            htmlContent = htmlContent.replace(/const defaultConfig = \{[\s\S]*?\};/, updatedConfigBlock);
             
             // إنشاء ملف قابل للتحميل المباشر باسم index.html
-            const blob = new Blob(["<!DOCTYPE html>\n" + htmlContent], { type: "text/html;charset=utf-8" });
+            const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
